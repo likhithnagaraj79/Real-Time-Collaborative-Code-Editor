@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: collabcode-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/collabcode
+    username: ${DB_USERNAME:collabcode}
+    password: ${DB_PASSWORD:collabcode}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:your-github-client-id}
+            client-secret: ${GITHUB_CLIENT_SECRET:your-github-client-secret}
+            scope: read:user,user:email
+        provider:
+          github:
+            authorization-uri: https://github.com/login/oauth/authorize
+            token-uri: https://github.com/login/oauth/access_token
+            user-info-uri: https://api.github.com/user
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:collabcode-secret-key-minimum-256-bits-long-for-hs256}
+  expiration: 86400000  # 24 hours in ms
+  refresh-expiration: 604800000  # 7 days
+
+websocket:
+  allowed-origins: ${WS_ALLOWED_ORIGINS:http://localhost:3000}
+
+redis:
+  pubsub:
+    operations-channel: collab:operations
+    presence-channel: collab:presence
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+minio:
+  endpoint:   ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:collabcode}
+  secret-key: ${MINIO_SECRET_KEY:collabcode123}
+  bucket:     ${MINIO_BUCKET:collabcode-snapshots}
+
+execution:
+  timeout-seconds: 15
+  max-output-bytes: 102400   # 100 KB
+
+logging:
+  level:
+    com.collabcode: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web.socket: INFO

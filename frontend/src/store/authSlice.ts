@@ -1,0 +1,42 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { User } from '../types';
+
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  loading: boolean;
+}
+
+const TOKEN_KEY = 'cc_token';
+
+const initialState: AuthState = {
+  user: null,
+  token: localStorage.getItem(TOKEN_KEY),
+  loading: false,
+};
+
+const authSlice = createSlice({
+  name: 'auth',
+  initialState,
+  reducers: {
+    setCredentials(state, action: PayloadAction<{ user: User; token: string }>) {
+      state.user  = action.payload.user;
+      state.token = action.payload.token;
+      localStorage.setItem(TOKEN_KEY, action.payload.token);
+    },
+    setUser(state, action: PayloadAction<User>) {
+      state.user = action.payload;
+    },
+    setLoading(state, action: PayloadAction<boolean>) {
+      state.loading = action.payload;
+    },
+    logout(state) {
+      state.user  = null;
+      state.token = null;
+      localStorage.removeItem(TOKEN_KEY);
+    },
+  },
+});
+
+export const { setCredentials, setUser, setLoading, logout } = authSlice.actions;
+export default authSlice.reducer;
